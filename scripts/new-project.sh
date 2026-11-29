@@ -29,6 +29,7 @@ case "$DEST/" in "$TEMPLATE_ROOT"/*) rmdir "$DEST"; fail "El destino no puede es
 # --- 1. Copia, sin artefactos de build ni material de la plantilla. ---
 (cd "$TEMPLATE_ROOT" && tar --exclude=.git --exclude=build --exclude=.gradle --exclude=.idea \
     --exclude=.kotlin --exclude=.superpowers --exclude=.codegraph --exclude=./scripts --exclude=./docs \
+    --exclude=./supabase/.branches --exclude=./supabase/.temp \
     --exclude=local.properties --exclude=keystore.properties --exclude='*.jks' \
     --exclude=./.github/workflows/template.yml -cf - .) | (cd "$DEST" && tar -xf -)
 
@@ -44,6 +45,8 @@ done < <(find "$DEST" -type d -name rsanzjo -path '*' -exec test -d '{}/entretec
 
 # --- 3. Sustituye identificadores en los ficheros de texto. ---
 DISPLAY_NAME="$(echo "$NAME" | sed -E 's/([a-z0-9])([A-Z])/\1 \2/g')"
+# `project_id` de supabase/config.toml: MiApp -> mi-app.
+PROJECT_ID="$(echo "$NAME" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g' | tr '[:upper:]' '[:lower:]')"
 ESCAPED_OLD="${OLD_PACKAGE//./\\.}"
 find "$DEST" -type f ! -name '*.jar' ! -name '*.png' ! -name '*.webp' ! -name '*.jpg' \
     ! -name '*.ttf' ! -name '*.otf' ! -name '*.ico' -print0 |
@@ -51,7 +54,8 @@ find "$DEST" -type f ! -name '*.jar' ! -name '*.png' ! -name '*.webp' ! -name '*
         -e "s/$ESCAPED_OLD/$PACKAGE/g" \
         -e "s/TemplateApp/${NAME}App/g" \
         -e "s/Kmp Template/$DISPLAY_NAME/g" \
-        -e "s/KmpTemplate/$NAME/g"
+        -e "s/KmpTemplate/$NAME/g" \
+        -e "s/kmp-template/$PROJECT_ID/g"
 # `-i.bak` es la forma que aceptan tanto GNU sed como BSD sed (macOS).
 find "$DEST" -type f -name '*.bak' -delete
 

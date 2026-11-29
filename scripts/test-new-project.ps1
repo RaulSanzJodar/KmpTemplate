@@ -42,7 +42,7 @@ try {
     Check 'rootProject.name replaced' ((Get-Content (Join-Path $ok 'settings.gradle.kts') -Raw) -match 'rootProject\.name = "MiApp"')
     $leftovers = Get-ChildItem $ok -Recurse -File -Force |
         Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' -and $_.Extension -notin '.jar', '.png', '.webp' } |
-        Select-String -Pattern 'rsanzjo\.entreteclasytinta\.template', 'KmpTemplate', 'TemplateApp' -List
+        Select-String -Pattern 'rsanzjo\.entreteclasytinta\.template', 'KmpTemplate', 'kmp-template', 'TemplateApp' -List
     Check 'no template identifiers left' (@($leftovers).Count -eq 0)
     Check 'git repository initialised' (Test-Path (Join-Path $ok '.git'))
     Check 'scripts excluded' (-not (Test-Path (Join-Path $ok 'scripts')))
@@ -51,6 +51,9 @@ try {
     Check 'CI workflow copied' (Test-Path (Join-Path $ok '.github/workflows/ci.yml'))
     Check 'template-only workflow excluded' (-not (Test-Path (Join-Path $ok '.github/workflows/template.yml')))
     Check 'Supabase migrations copied' (Test-Path (Join-Path $ok 'supabase/migrations/0001_profiles.sql'))
+    Check 'Supabase RLS tests copied' (Test-Path (Join-Path $ok 'supabase/tests/profiles_rls_check.sql'))
+    $supabaseConfig = Get-Content (Join-Path $ok 'supabase/config.toml') -Raw
+    Check 'Supabase project_id renamed' ($supabaseConfig -match 'project_id = "mi-app"')
     Check 'local.properties example copied' (Test-Path (Join-Path $ok 'local.properties.example'))
     Check 'local.properties not copied' (-not (Test-Path (Join-Path $ok 'local.properties')))
     $manifest = Get-Content (Join-Path $ok 'androidApp/src/main/AndroidManifest.xml') -Raw

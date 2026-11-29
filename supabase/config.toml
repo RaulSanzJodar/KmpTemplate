@@ -1,0 +1,3 @@
+# Configuración de la CLI de Supabase para la base local (`supabase start`, `supabase test db`). Solo se fija lo
+# imprescindible: el resto toma los valores por defecto de la CLI. El proyecto remoto no lee este fichero.
+project_id = "kmp-template"

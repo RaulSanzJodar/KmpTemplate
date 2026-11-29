@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import org.jetbrains.compose.resources.StringResource
+import rsanzjo.entreteclasytinta.template.common.Log
 import rsanzjo.entreteclasytinta.template.domain.error.DomainError
 import rsanzjo.entreteclasytinta.template.presentation.common.navigation.NavHostEvent
 
@@ -111,9 +112,11 @@ fun Throwable.toErrorState(): BaseUiState = when {
 
     this is DomainError || this is CancellationException -> BaseUiState(errorMessageRes = toErrorMessageRes())
 
-    message != null -> BaseUiState(errorMessage = message)
-
-    else -> BaseUiState(errorMessageRes = Res.string.error_unknown)
+    // Un error que no viene de `data` es un fallo de programación: su texto es técnico y no es para el usuario.
+    else -> {
+        Log.e(TAG, "Error no traducido a DomainError: ${this::class.simpleName}: $message", this)
+        BaseUiState(errorMessageRes = Res.string.error_unknown)
+    }
 }
 
 /** Texto de error para [this]. */
@@ -128,3 +131,5 @@ fun Throwable.toErrorMessageRes(): StringResource = when (this) {
     is CancellationException -> Res.string.cancellation_exception
     else -> Res.string.error_unknown
 }
+
+private const val TAG = "ViewModelBase"

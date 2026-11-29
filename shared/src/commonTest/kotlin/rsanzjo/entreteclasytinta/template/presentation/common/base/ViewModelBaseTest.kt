@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import rsanzjo.entreteclasytinta.template.domain.error.DomainError
 import rsanzjo.entreteclasytinta.template.resources.Res
+import rsanzjo.entreteclasytinta.template.resources.error_unknown
 import rsanzjo.entreteclasytinta.template.resources.network_exception
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -65,6 +66,16 @@ class ViewModelBaseTest {
         vm.run { throw DomainError.Network() }
 
         assertEquals(Res.string.network_exception, vm.baseUiState.value.errorMessageRes)
+    }
+
+    @Test
+    fun untranslatedError_showsGenericErrorInsteadOfItsMessage() {
+        val vm = TestViewModel()
+
+        vm.run { throw IllegalStateException("Expected BEGIN_OBJECT at path $") }
+
+        assertEquals(null, vm.baseUiState.value.errorMessage)
+        assertEquals(Res.string.error_unknown, vm.baseUiState.value.errorMessageRes)
     }
 
     @Test
