@@ -52,6 +52,7 @@ if ($Destination.StartsWith($templateRoot, [StringComparison]::OrdinalIgnoreCase
 New-Item -ItemType Directory -Path $Destination | Out-Null
 & robocopy $templateRoot $Destination /E /NFL /NDL /NJH /NJS /NP `
     /XD .git build .gradle .idea .kotlin .superpowers .codegraph scripts docs `
+    (Join-Path $templateRoot 'supabase/.branches') (Join-Path $templateRoot 'supabase/.temp') `
     /XF local.properties keystore.properties *.jks template.yml | Out-Null
 if ($LASTEXITCODE -ge 8) { Fail "robocopy falló con el código $LASTEXITCODE." }
 
@@ -74,13 +75,16 @@ foreach ($root in $roots) {
 # --- 3. Sustituye identificadores en los ficheros de texto. ---
 $binary = '.jar', '.png', '.webp', '.jpg', '.ttf', '.otf', '.ico'
 $displayName = $Name -creplace '(?<=[a-z0-9])(?=[A-Z])', ' '
+# `project_id` de supabase/config.toml: MiApp -> mi-app.
+$projectId = ($Name -creplace '(?<=[a-z0-9])(?=[A-Z])', '-').ToLowerInvariant()
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 Get-ChildItem $Destination -Recurse -File -Force | Where-Object { $_.Extension -notin $binary } | ForEach-Object {
     $text = [IO.File]::ReadAllText($_.FullName)
     $new = $text.Replace($oldPackage, $Package).
         Replace('TemplateApp', "${Name}App").
         Replace('Kmp Template', $displayName).
-        Replace('KmpTemplate', $Name)
+        Replace('KmpTemplate', $Name).
+        Replace('kmp-template', $projectId)
     if ($new -ne $text) { [IO.File]::WriteAllText($_.FullName, $new, $utf8) }
 }
 

@@ -35,6 +35,7 @@ scripts/new-project.sh MiApp com.ejemplo.miapp [destino]
 | `androidApp/` | `MainActivity`, `Application` (arranca Koin), manifest y recursos. |
 | `iosApp/` | Proyecto Xcode (SwiftUI) que aloja el framework `Shared`. |
 | `supabase/migrations/` | SQL del esquema (tablas, RLS, triggers). |
+| `supabase/tests/` | Tests de RLS en pgTAP (`supabase test db`). |
 | `config/detekt/` | Reglas de análisis estático. |
 | `.github/workflows/` | CI. |
 
@@ -119,11 +120,12 @@ o ejecutar la configuración `androidApp` en Android Studio.
 ```
 ./gradlew :shared:testAndroidHostTest   # tests
 ./gradlew detekt                        # análisis estático
+supabase start && supabase test db      # tests de RLS (requiere Docker y la CLI de Supabase)
 ```
 
 Los tests de iOS necesitan un simulador y no corren en Windows. El workflow `CI` ejecuta lint, tests,
-build de Android (debug y release) y la validación de iOS en cada push a `main` y en cada pull
-request; el job de simulador iOS se lanza a mano.
+build de Android (debug y release), la validación de iOS y los tests de RLS sobre una base local de
+Supabase en cada push a `main` y en cada pull request; el job de simulador iOS se lanza a mano.
 
 ## Notas
 

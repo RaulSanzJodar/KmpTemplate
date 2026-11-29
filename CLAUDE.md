@@ -21,8 +21,8 @@ Supabase, Ktor ni los DTOs de `data`.
 - El cliente (`createAppSupabaseClient`) solo se inyecta en repositorios. DTOs `@Serializable` en
   `data/datasource/supabase/dto` con su `toDomain()`.
 - Toda tabla nueva va en una migración de `supabase/migrations/` con RLS activado y políticas
-  explícitas, siguiendo `0001_profiles.sql`. La app usa la clave publicable: lo que RLS no proteja
-  es público.
+  explícitas, siguiendo `0001_profiles.sql`, y sus tests de RLS en pgTAP en `supabase/tests/`
+  (ver `profiles_rls_check.sql`). La app usa la clave publicable: lo que RLS no proteja es público.
 - La sesión la gestiona supabase-kt (refresco automático) y se guarda cifrada en `SecureStorage`.
 - La navegación entre la zona de autenticación y la privada la decide `App` a partir de
   `AuthUseCase.sessionState`. Los ViewModels no navegan al iniciar o cerrar sesión.
@@ -71,3 +71,4 @@ Comentarios y KDoc en español. Strings de UI en `composeResources/values/string
 - Validar iOS en Windows: `./gradlew :shared:compileIosMainKotlinMetadata`
 - Tests: `./gradlew :shared:testAndroidHostTest`
 - Análisis estático: `./gradlew detekt`
+- Tests de RLS (Docker y CLI de Supabase): `supabase start` y `supabase test db`

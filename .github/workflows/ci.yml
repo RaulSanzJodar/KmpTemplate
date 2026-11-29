@@ -48,6 +48,25 @@ jobs:
           name: test-reports
           path: shared/build/reports/tests
 
+  # Aplica las migraciones en una base local de Supabase y pasa los tests de RLS en pgTAP de supabase/tests.
+  supabase:
+    name: Tests de RLS de Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      # Solo hacen falta Postgres y Auth (esquema `auth` y el trigger de alta de perfiles).
+      - name: Arrancar Supabase
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime
+
+      - name: Tests de la base de datos
+        run: supabase test db
+
   # Compila y prueba el target iOS de verdad. Los minutos de macOS son caros: solo a mano
   # (Actions > CI > Run workflow).
   ios:
